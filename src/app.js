@@ -104,7 +104,7 @@ document.querySelectorAll('[data-year]').forEach((node) => { node.textContent = 
 const CONTACT_EMAIL = 'forgesaral+root@gmail.com';
 const projectForm = document.querySelector('[data-project-form]');
 
-function buildBriefMailto({ name, email, business, need, timing, summary }) {
+function buildBriefMailto({ name, email, business, need, timing, stack, summary }) {
   const subject = `Project brief from ${name}`;
   const bodyLines = [
     summary,
@@ -112,6 +112,7 @@ function buildBriefMailto({ name, email, business, need, timing, summary }) {
     `Business or team: ${business || 'Not provided'}`,
     `Help needed: ${need || 'Not provided'}`,
     `Timing: ${timing || 'Not provided'}`,
+    `Built with / hosted on: ${stack || 'Not provided'}`,
     `Reply-to email: ${email}`
   ];
   const params = new URLSearchParams({ subject, body: bodyLines.join('\n') });
@@ -166,6 +167,7 @@ function submitProjectBrief(event) {
     business: projectForm.elements.business.value.trim(),
     need: projectForm.elements.need.value,
     timing: projectForm.elements.timing.value,
+    stack: projectForm.elements.stack.value.trim(),
     summary: summary.value.trim()
   });
   status.classList.add('is-success');
@@ -176,4 +178,7 @@ if (projectForm) {
   projectForm.addEventListener('submit', submitProjectBrief);
   projectForm.querySelectorAll('input, select, textarea, button').forEach((control) => { control.disabled = false; });
   document.querySelector('[data-js-required-hint]')?.remove();
+  const requestedNeed = new URL(window.location.href).searchParams.get('need');
+  const needOption = [...(projectForm.elements.need?.options || [])].find((option) => option.dataset.key && option.dataset.key === requestedNeed);
+  if (needOption) needOption.selected = true;
 }

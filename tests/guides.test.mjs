@@ -46,7 +46,7 @@ test('every published guide page has the required SEO, structure and honesty mar
     assert.match(html, /<link rel="stylesheet" href="\/styles\.css">/);
     assert.doesNotMatch(html, /<script(?![^>]*(?:type="module" src="\/app\.js"|type="application\/ld\+json"))[^>]*>/, `${guide.slug}: only the shared script and JSON-LD`);
     assert.doesNotMatch(html, /\sstyle="/);
-    assert.match(html, /href="\/services\.html#(?:websites|booking|automation|apps|cloud)"/, `${guide.slug}: one contextual service link`);
+    assert.match(html, /href="\/(?:services\.html#(?:websites|booking|automation|apps)|care\.html)"/, `${guide.slug}: one contextual service link`);
     assert.match(html, /href="\/start\.html"/, `${guide.slug}: enquiry link`);
     assert.match(html, new RegExp(`href="/guides\\.html#${guide.group}"`), `${guide.slug}: link back to its library section`);
     const jsonLd = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
@@ -112,6 +112,17 @@ test('drafts never appear in pages, navigation, library or sitemap', async () =>
   assert.ok(!renderSitemap('</urlset>', hiddenLibrary).includes(hidden));
   const problems = validateLibrary(hiddenLibrary, await staticPages(src));
   assert.ok(problems.some((problem) => problem.includes(hidden)), 'a published guide that points at a draft must be reported');
+  // Drop the draft from other guides' related lists so validation reaches the link checks instead of stopping early.
+  const unrelated = hidden;
+  const withoutDraft = (guide) => ({ ...guide, related: (guide.related || []).filter((slug) => slug !== unrelated) });
+  const draftLibrary = {
+    ...library,
+    guides: library.guides.map((guide) => (guide.slug === unrelated ? { ...guide, status: 'draft' } : withoutDraft(guide))),
+    published: library.published.filter((guide) => guide.slug !== unrelated).map(withoutDraft)
+  };
+  const pages = await staticPages(src);
+  pages.get('/about.html').html += `<a href="guides/${unrelated}.html?from=about">x</a>`;
+  assert.ok(validateLibrary(draftLibrary, pages).includes(`about.html: links to draft ${unrelated}`), 'a query string must not hide a link to a draft');
 });
 
 test('guides are linked from navigation, the footer, the home page, services and about', async () => {

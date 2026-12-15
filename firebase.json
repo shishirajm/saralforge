@@ -27,7 +27,7 @@
           },
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; base-uri 'self'; connect-src 'self'; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-QezxXjWV34hrn9EB+UmkwbT8qkbL+dEwXhUDYjbMjxA=' 'sha256-qT/VVJRDuIsdbCkloQJUgJ/IaUpZNgcwAKo/wbx+rKM='; style-src 'self'; upgrade-insecure-requests"
+            "value": "default-src 'self'; base-uri 'self'; connect-src 'self'; font-src 'self'; form-action 'none'; frame-ancestors 'none'; img-src 'self' data:; object-src 'none'; script-src 'self' 'sha256-uy4TvaFGa3vSDJf2Fbj1VV9+kW9d7cHgZcveTiuEEiA=' 'sha256-0atUa6qT938Ksi9I5Dnc41QTgxGe0zdbByOgSgIC7Nw='; style-src 'self'; upgrade-insecure-requests"
           },
           {
             "key": "Cross-Origin-Opener-Policy",

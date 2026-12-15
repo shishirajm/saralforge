@@ -278,7 +278,8 @@
   html[data-theme="light"] .page-hero.chapter--ink > p:not(.kicker) { color: var(--muted-light); }
   html[data-theme="light"] .hero em,
   html[data-theme="light"] .page-hero.chapter--ink em { color: var(--violet-dark); }
-  html[data-theme="light"] .text-link--light { color: var(--violet-dark); }
+  html[data-theme="light"] .hero .text-link--light,
+  html[data-theme="light"] .page-hero.chapter--ink .text-link--light { color: var(--violet-dark); }
   html[data-theme="light"] .proof-strip,
   html[data-theme="light"] .quick-read,
   html[data-theme="light"] .quick-read div + div { border-color: color-mix(in oklab, var(--ink) 17%, transparent); }
@@ -566,5 +567,59 @@
 
   @media (prefers-contrast: more) {
     .guide-table th, .guide-table td, .guide-list li, .problem-links li { border-width: 2px; }
+  }
+}
+
+/* Launch & care: offers, response steps, FAQ and founder credibility. */
+@layer components {
+  .method ol.method-steps--five { grid-template-columns: repeat(5, 1fr); }
+  /* The layout-layer .kicker rule outranks the base-layer dark override; restate it here. */
+  .chapter--ink .kicker { color: var(--violet); }
+  html[data-theme="light"] .page-hero.chapter--ink .kicker { color: var(--violet-dark); }
+  html[data-theme="light"] .page-hero.chapter--ink :focus-visible { outline-color: var(--ink); }
+  .offer > .text-link, .founder .text-link, .page-hero .text-link { min-height: 2.75rem; }
+
+  .offer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .offer { display: flex; flex-direction: column; gap: 1.25rem; padding: clamp(1.5rem, 3.5vw, 3.25rem); border: 1px solid color-mix(in oklab, currentColor 22%, transparent); scroll-margin-top: 6.5rem; }
+  .chapter--paper .offer--lead { background: var(--paper-2); }
+  .chapter--ink .offer--lead { background: var(--ink-2); }
+  .offer-kind { color: var(--violet-dark); font-size: .69rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  .chapter--ink .offer-kind { color: var(--violet); }
+  .offer h3 { margin-top: clamp(1rem, 3vw, 2.5rem); }
+  .offer-price { font-family: var(--display); font-size: clamp(2.6rem, 4.6vw, 4.2rem); line-height: 1; letter-spacing: -.04em; }
+  .offer-price span { display: inline-block; margin-left: .35rem; font-family: var(--sans); font-size: .9rem; letter-spacing: 0; white-space: nowrap; }
+  .offer > p:not(.offer-kind):not(.offer-price), .offer-price span { max-width: 36rem; color: var(--muted-light); }
+  .chapter--ink .offer > p:not(.offer-kind):not(.offer-price), .chapter--ink .offer-price span { color: var(--muted-dark); }
+  .offer ul { list-style: none; border-top: 1px solid var(--line); }
+  .offer li { padding: .75rem 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+  .offer > .button, .offer > .text-link { align-self: flex-start; margin-top: auto; }
+  .chapter--ink .offer :focus-visible { outline-color: var(--violet-light); }
+  .offer-note { max-width: 44rem; margin-top: 2rem; color: var(--muted-light); }
+
+  .response-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 3rem); list-style: none; }
+  .response-steps li { padding-top: 1.5rem; border-top: 1px solid color-mix(in oklab, white 16%, transparent); }
+  .response-steps li > span { color: var(--violet); font-size: .68rem; font-weight: 800; letter-spacing: .14em; }
+  .response-steps h3 { margin-top: 1.5rem; font-size: clamp(1.6rem, 2.4vw, 2.4rem); }
+  .response-steps p { margin-top: 1rem; color: var(--muted-dark); }
+
+  .faq-list { margin: 0; border-top: 1px solid color-mix(in oklab, var(--ink) 22%, transparent); }
+  .faq-list > div { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1rem, 4vw, 5rem); padding: clamp(1.5rem, 3vw, 2.5rem) 0; border-bottom: 1px solid color-mix(in oklab, var(--ink) 22%, transparent); }
+  .faq-list dt { font-family: var(--display); font-size: clamp(1.35rem, 2vw, 1.9rem); line-height: 1.15; letter-spacing: -.02em; }
+  .faq-list dd { max-width: 40rem; margin: 0; color: var(--muted-light); }
+
+  .founder > div:last-child { color: var(--muted-dark); }
+  .founder-role { margin-top: 1.25rem; color: var(--muted-dark); font-weight: 700; }
+  .founder-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; margin: 2.5rem 0; list-style: none; font-size: 1rem; color: var(--text-dark); }
+  .founder-facts li { padding: 1rem 0; border-top: 1px solid color-mix(in oklab, white 16%, transparent); }
+  .founder-facts span { display: block; margin-bottom: .3rem; color: var(--violet); font-size: .68rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  .founder :focus-visible { outline-color: var(--violet-light); }
+
+  @media (max-width: 48rem) {
+    .offer-grid, .response-steps, .faq-list > div, .founder-facts { grid-template-columns: 1fr; }
+    .faq-list > div { gap: .75rem; }
+  }
+
+  @media (forced-colors: active) {
+    .offer, .offer ul, .offer li, .response-steps li, .faq-list, .faq-list > div, .founder-facts li { border-color: CanvasText; }
   }
 }

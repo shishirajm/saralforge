@@ -10,7 +10,7 @@
     "booking": { "label": "Booking and scheduling", "href": "/services.html#booking", "blurb": "Clear journeys from first enquiry to confirmed work, with fewer manual handoffs." },
     "automation": { "label": "AI and workflow automation", "href": "/services.html#automation", "blurb": "Practical automation with guardrails: the model proposes, deterministic code decides." },
     "apps": { "label": "Custom web and mobile apps", "href": "/services.html#apps", "blurb": "Purpose-built portals, dashboards and mobile tools for workflows that do not fit a template." },
-    "cloud": { "label": "Cloud and cost clarity", "href": "/services.html#cloud", "blurb": "Infrastructure that is easier to understand, operate and account for." }
+    "cloud": { "label": "Launch safely and keep it running", "href": "/care.html", "blurb": "A launch safety review, then monitoring, updates and tested backups once it is live." }
   },
   "guides": [
     {

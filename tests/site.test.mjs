@@ -143,7 +143,9 @@ test('delivered client websites are shown as real work, not illustrations', asyn
 test('the home hero leads with the offer and shows delivered proof', async () => {
   const html = await readFile(path.join(src, 'index.html'), 'utf8');
   const hero = html.slice(html.indexOf('<section class="hero'), html.indexOf('</section>'));
-  assert.match(hero, /<h1>[^<]*Websites[^<]*AI/i, 'H1 names websites and AI');
+  assert.match(hero, /<h1>[\s\S]*Build it well[\s\S]*Keep it running[\s\S]*<\/h1>/, 'H1 covers building and keeping software running');
+  assert.match(hero, /class="hero-lede">[^<]*websites[^<]*AI[^<]*apps/i, 'lede still names websites, AI and apps');
+  assert.match(hero, /href="care\.html#review"/, 'hero offers a launch review to people who already built something');
   assert.ok(hero.includes('href="https://www.macprecitecindia.com/"') && hero.includes('href="https://drive2door.com.au/"'), 'hero links to delivered client sites');
   assert.doesNotMatch(html, /experience-proof/, 'unsupported "Proven" box removed');
   assert.ok((html.match(/Proven industry experience/gi) || []).length <= 1, 'experience phrase used at most once');
@@ -182,4 +184,63 @@ test('each page has a single skip link', async () => {
     const html = await readFile(path.join(src, file), 'utf8');
     assert.equal((html.match(/class="skip-link"/g) || []).length, 1, `${file} skip links`);
   }
+});
+
+test('launch and care offer is published with exact prices and response hours', async () => {
+  const care = await readFile(path.join(src, 'care.html'), 'utf8');
+  assert.match(care, /id="review"/);
+  assert.match(care, /id="care-plan"/);
+  assert.match(care, /A\$400/, 'Launch Safety Review price');
+  assert.match(care, /from A\$100/, 'Care Plan entry price');
+  assert.match(care, /exclude GST/, 'prices state GST treatment');
+  assert.doesNotMatch(care, /A\$50\b/, 'superseded A$50 price is gone');
+  assert.match(care, /within 1 hour/i);
+  assert.match(care, /7am.9pm Sydney time/, 'response hours are stated');
+  assert.match(care, /not a fix time|not a promise to fix/i, 'response promise is scoped');
+  assert.match(care, /href="start\.html\?need=review"/);
+  assert.match(care, /href="start\.html\?need=care"/);
+  const home = await readFile(path.join(src, 'index.html'), 'utf8');
+  assert.match(home, /href="care\.html"/);
+  assert.ok(home.indexOf('id="work"') < home.indexOf('id="care"') && home.indexOf('id="care"') < home.indexOf('id="services"'), 'care offer follows proof');
+  for (const file of htmlFiles.filter((name) => !['404.html', 'products.html'].includes(name))) {
+    const html = await readFile(path.join(src, file), 'utf8');
+    assert.match(html, /<nav class="site-nav"[^>]*>[\s\S]*?href="(?:\/)?care\.html"/, `${file} primary nav links to care`);
+  }
+  const shell = await readFile(path.join(projectRoot, 'scripts', 'guides.mjs'), 'utf8');
+  assert.match(shell, /navLink\('\/care\.html'/, 'generated guides link to care');
+  const sitemap = await readFile(path.join(src, 'sitemap.xml'), 'utf8');
+  assert.match(sitemap, /<loc>https:\/\/saralforge\.com\/care\.html<\/loc>/);
+});
+
+test('services keep the #cloud anchor that guides link to, now as launch and care', async () => {
+  const services = await readFile(path.join(src, 'services.html'), 'utf8');
+  assert.match(services, /<article id="cloud"[\s\S]*?Launch safely and keep it running[\s\S]*?href="care\.html"/);
+  assert.match(services, /Plan\. Build\. Launch\. Run\. Grow\./);
+});
+
+test('founder credibility uses approved facts only', async () => {
+  const about = await readFile(path.join(src, 'about.html'), 'utf8');
+  assert.match(about, /id="founder"/);
+  assert.match(about, /Shishir Mallasandra/);
+  assert.match(about, /18\+ years/);
+  assert.match(about, /Commonwealth Bank/);
+  assert.match(about, /ubank/);
+  assert.match(about, /href="https:\/\/www\.linkedin\.com\/in\/shishira-mallasandra\/"/);
+  for (const file of htmlFiles) {
+    const html = await readFile(path.join(src, file), 'utf8');
+    assert.doesNotMatch(html, /20\+? years/i, `${file}: unverified 20-year figure`);
+    assert.doesNotMatch(html, /Bridgit/i, `${file}: current employer must not be named`);
+    assert.doesNotMatch(html, /15% to 4%|8% |40% /, `${file}: employer metrics are not Saral Forge results`);
+  }
+});
+
+test('the project brief covers reviews and maintenance and can be preselected', async () => {
+  const start = await readFile(path.join(src, 'start.html'), 'utf8');
+  const app = await readFile(path.join(src, 'app.js'), 'utf8');
+  assert.match(start, /<option data-key="review">Review something I've already built<\/option>/);
+  assert.match(start, /<option data-key="care">Ongoing maintenance and support<\/option>/);
+  assert.match(start, /<label for="stack">/);
+  assert.match(start, /<input id="stack" name="stack"[^>]*disabled/);
+  assert.match(app, /Built with \/ hosted on: /);
+  assert.match(app, /searchParams\.get\('need'\)/);
 });
