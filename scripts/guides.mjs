@@ -102,11 +102,11 @@ function shell({ title, description, canonicalPath, ogType = 'website', extraMet
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
   <a class="skip-link" href="#main">Skip to content</a><div class="scroll-progress" aria-hidden="true"><span data-scroll-progress></span></div>
-  <header class="site-header" data-header><a class="brand" href="/" aria-label="Saral Forge home"><img class="brand-mark" src="/assets/saral-forge-mark.png" alt="" width="256" height="256"><img class="brand-wordmark" src="/assets/saral-forge-wordmark.png" alt="" width="512" height="174"><span>Saral Forge</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle><span>Menu</span><i aria-hidden="true"></i></button><nav class="site-nav" id="site-nav" aria-label="Primary" data-menu>${navLink('/work.html', 'Work', false)}${navLink('/services.html', 'Services', false)}${navLink('/guides.html', 'Guides', currentNav === 'guides')}${navLink('/about.html', 'About', false)}</nav><div class="header-actions"><button class="theme-toggle" type="button" aria-label="Switch colour theme" data-theme-toggle><span aria-hidden="true">◐</span></button><a class="header-cta" href="/start.html">Start a project <span aria-hidden="true">↗</span></a></div></header>
+  <header class="site-header" data-header><a class="brand" href="/" aria-label="Saral Forge home"><img class="brand-mark" src="/assets/saral-forge-mark.png" alt="" width="256" height="256"><img class="brand-wordmark" src="/assets/saral-forge-wordmark.png" alt="" width="512" height="174"><span>Saral Forge</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle><span>Menu</span><i aria-hidden="true"></i></button><nav class="site-nav" id="site-nav" aria-label="Primary" data-menu>${navLink('/work.html', 'Work', false)}${navLink('/services.html', 'Services', false)}${navLink('/care.html', 'Launch &amp; care', false)}${navLink('/guides.html', 'Guides', currentNav === 'guides')}${navLink('/about.html', 'About', false)}</nav><div class="header-actions"><button class="theme-toggle" type="button" aria-label="Switch colour theme" data-theme-toggle><span aria-hidden="true">◐</span></button><a class="header-cta" href="/start.html">Start a project <span aria-hidden="true">↗</span></a></div></header>
   <main id="main" tabindex="-1">
 ${body}
   </main>
-  <footer class="site-footer"><div class="footer-logo"><img src="/assets/saral-forge-logo-display.jpg" alt="Saral Forge — Smart Solutions. Made Simple." width="1200" height="648" loading="lazy"></div><div class="footer-copy"><p>Simple software, shaped around real work.</p><span>Sydney, Australia</span></div><nav aria-label="Footer"><a href="/services.html">Services</a><a href="/work.html">Work</a><a href="/guides.html">Guides</a><a href="/about.html">About</a><a href="/start.html">Start a project</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav><p class="copyright">© <span data-year></span> Saral Forge</p></footer>
+  <footer class="site-footer"><div class="footer-logo"><img src="/assets/saral-forge-logo-display.jpg" alt="Saral Forge — Smart Solutions. Made Simple." width="1200" height="648" loading="lazy"></div><div class="footer-copy"><p>Simple software, shaped around real work.</p><span>Sydney, Australia</span></div><nav aria-label="Footer"><a href="/services.html">Services</a><a href="/care.html">Launch &amp; care</a><a href="/work.html">Work</a><a href="/guides.html">Guides</a><a href="/about.html">About</a><a href="/start.html">Start a project</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav><p class="copyright">© <span data-year></span> Saral Forge</p></footer>
 </body>
 </html>
 `;
@@ -308,7 +308,8 @@ export function validateLibrary(library, pages) {
     for (const [, href] of html.matchAll(/<a\s[^>]*?href="([^"]+)"/g)) {
       if (/^(?:https?:|mailto:|tel:)/.test(href)) continue;
       if (/\.[a-z0-9]+(?:[#?].*)?$/i.test(href) && !/\.html(?:[#?].*)?$/i.test(href)) continue; // assets and text files are covered by the static link test
-      const [pagePath, fragment] = href.split('#');
+      const [pathAndQuery, fragment] = href.split('#');
+      const pagePath = pathAndQuery.split('?')[0]; // a query string selects state on the same page
       const target = pagePath === '' ? (file === 'index.html' ? '/' : `/${file}`) : pagePath;
       if (!isStatic && !pagePath.startsWith('/') && pagePath !== '') problems.push(`${file}: link "${href}" is not root-relative`);
       const resolved = isStatic && pagePath !== '' && !pagePath.startsWith('/') ? `/${pagePath}` : target;
@@ -325,7 +326,7 @@ export function validateLibrary(library, pages) {
   }
   for (const guide of library.guides.filter((item) => item.status === 'draft')) {
     for (const [file, html] of everything) {
-      const links = [...html.matchAll(/<a\s[^>]*?href="([^"]+)"/g)].map((match) => match[1].split('#')[0].replace(/^\//, ''));
+      const links = [...html.matchAll(/<a\s[^>]*?href="([^"]+)"/g)].map((match) => match[1].split(/[?#]/)[0].replace(/^\//, ''));
       if (links.some((href) => href === `guides/${guide.slug}.html`)) problems.push(`${file}: links to draft ${guide.slug}`);
     }
   }

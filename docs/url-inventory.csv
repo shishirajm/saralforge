@@ -1,7 +1,8 @@
 url,status,redirect_target,notes
 https://saralforge.com/,live,,Canonical apex home; production build is indexable
 https://saralforge.com/services.html,live,,Services
-https://saralforge.com/work.html,live,,Illustrative example workflows
+https://saralforge.com/care.html,live,,Launch Safety Review and Care Plans; added 2026-12-15
+https://saralforge.com/work.html,live,,Delivered client websites
 https://saralforge.com/about.html,live,,Studio principles
 https://saralforge.com/guides.html,live,,Guides library; generated from content/guides/guides.json
 https://saralforge.com/start.html,live,,Project brief opens visitor email app
